@@ -1,0 +1,73 @@
+package com.Locadora.model.Account;
+
+import com.Locadora.Utils.GeneralValidatorClass;
+import com.Locadora.model.Account.accountType.CargoAccount;
+
+import java.util.Objects;
+
+public class Account {
+    protected String email;
+    protected String cpf;
+    protected String nome;
+    protected CargoAccount cargo;
+    protected String password;
+
+    public Account(String email, String cpf, String nome,String password, CargoAccount cargo) {
+        if (!GeneralValidatorClass.validarCPF(cpf)) {
+            throw new IllegalArgumentException("CPF inválido");
+        }
+        if(!GeneralValidatorClass.validarEmail(email)){
+            throw new IllegalArgumentException("Email inválido");
+        }
+        this.email = email;
+        this.cpf = cpf;
+        this.nome = nome;
+        this.password = password;
+        this.cargo = cargo;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+
+    public String getCpf() {
+        return cpf;
+    }
+
+    public String getNome() {
+        return nome;
+    }
+
+    public CargoAccount getCargos() {
+        return cargo;
+    }
+
+    public String getPassword() {
+        return password;
+    }
+
+    public boolean isAdmin() {
+        return this.cargo == CargoAccount.ADMIN;
+    }
+
+    public boolean isCliente() {
+        return this.cargo == CargoAccount.CLIENTE;
+    }
+
+    public boolean isLoggedIn() {
+        return this != null;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (o == null || getClass() != o.getClass()) return false;
+        Account account = (Account) o;
+        return Objects.equals(getEmail(), account.getEmail()) && Objects.equals(getCpf(), account.getCpf());
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(getEmail(), getCpf());
+    }
+}
