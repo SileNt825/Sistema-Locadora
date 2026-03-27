@@ -1,11 +1,12 @@
 package com.Locadora.main;
 
+import com.Locadora.googleGenerativeAI.GoogleGenerativeAI;
 import com.Locadora.persistence.NoteBlockDataBase;
 import com.Locadora.service.SistemaLocadora;
 
 import java.util.Scanner;
 public class Main {
-    public static void mostrarMenuPrincipal(SistemaLocadora sistemaLocadora, NoteBlockDataBase db) {
+    public static void mostrarMenuPrincipal(SistemaLocadora sistemaLocadora, NoteBlockDataBase db, GoogleGenerativeAI googleAI) {
         Scanner sc = new Scanner(System.in);
         boolean running = true;
 
@@ -21,7 +22,7 @@ public class Main {
 
             switch (opcao) {
                 case 1:
-                    fazerLogin(sistemaLocadora, db);
+                    fazerLogin(sistemaLocadora, db, googleAI);
                     break;
                 case 2:
                     cadastrarNovoUsuario(sistemaLocadora, db);
@@ -36,7 +37,7 @@ public class Main {
         }
     }
 
-    public static void fazerLogin(SistemaLocadora sistemaLocadora, NoteBlockDataBase db) {
+    public static void fazerLogin(SistemaLocadora sistemaLocadora, NoteBlockDataBase db, GoogleGenerativeAI googleAI) {
         Scanner sc = new Scanner(System.in);
 
         System.out.println("\n========== LOGIN ==========");
@@ -63,7 +64,7 @@ public class Main {
 
         if (loginSucesso) {
             System.out.println("\nLogin realizado com sucesso!");
-            mostrarOpcoesSistema(sistemaLocadora, db);
+            mostrarOpcoesSistema(sistemaLocadora, db, googleAI);
         } else {
             System.out.println("\nFalha no login. Tente novamente.");
         }
@@ -93,7 +94,7 @@ public class Main {
 
     }
 
-    public static void mostrarOpcoesSistema(SistemaLocadora sistemaLocadora, NoteBlockDataBase db) {
+    public static void mostrarOpcoesSistema(SistemaLocadora sistemaLocadora, NoteBlockDataBase db, GoogleGenerativeAI googleAI) {
         Scanner sc = new Scanner(System.in);
         boolean runTable = true;
 
@@ -115,6 +116,7 @@ public class Main {
                 System.out.println("[8] Buscar Veículo Por Placa");
                 System.out.println("[9] Buscar Cliente por CPF");
                 System.out.println("[10] Salvar No Banco De Dados");
+                System.out.println("[11] Perguntar para a AI");
                 System.out.println("[0] Logout");
                 System.out.print("Opção: ");
 
@@ -132,6 +134,7 @@ public class Main {
                     case 8: sistemaLocadora.buscarVeiculoPorPlaca(); break;
                     case 9: sistemaLocadora.buscarClientePorCpf(); break;
                     case 10: sistemaLocadora.salvarDados(db); break;
+                    case 11:System.out.println(googleAI.geminiAI());break;
                     case 0:
                         sistemaLocadora.logout();
                         runTable = false;
@@ -166,11 +169,11 @@ public class Main {
 
     public static void main(String[] args) {
         System.out.println("Bem vindo ao sistema de aluguel de carros!");
-
+        GoogleGenerativeAI googleAI = new GoogleGenerativeAI();
         SistemaLocadora sistemaLocadora = new SistemaLocadora();
         NoteBlockDataBase db = new NoteBlockDataBase();
         sistemaLocadora.carregarDados(db);
         sistemaLocadora.carregarVeiculos(db);
-        mostrarMenuPrincipal(sistemaLocadora, db);
+        mostrarMenuPrincipal(sistemaLocadora, db, googleAI);
     }
 }
