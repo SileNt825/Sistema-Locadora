@@ -11,6 +11,9 @@ public class Account {
     protected String nome;
     protected CargoAccount cargo;
     protected String password;
+    protected boolean isCadastrado;
+    protected boolean isLogado;
+
 
     public Account(String email, String cpf, String nome,String password, CargoAccount cargo) {
         if (!GeneralValidatorClass.validarCPF(cpf)) {
@@ -24,6 +27,8 @@ public class Account {
         this.nome = nome;
         this.password = password;
         this.cargo = cargo;
+        this.isCadastrado = false;
+        this.isLogado = false;
     }
 
     public String getEmail() {
@@ -57,6 +62,22 @@ public class Account {
 
     public boolean isLoggedIn() {
         return this != null;
+    }
+
+    public boolean isCadastrado() {
+        return isCadastrado;
+    }
+
+    public void setCadastrado(boolean cadastrado) {
+        isCadastrado = cadastrado;
+    }
+
+    public boolean isLogado() {
+        return isLogado;
+    }
+
+    public void setLogado(boolean logado) {
+        isLogado = logado;
     }
 
     @Override

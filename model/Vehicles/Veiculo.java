@@ -13,23 +13,19 @@ public abstract class Veiculo {
     private String marca;
     private String modelo;
     private Integer ano;
-    private CarColors cor;
-    private Integer quilometragem;
     private Double valorDiaria;
     private boolean isDisponivel;
     private String agenciaAtual;
     private List<Reserva> historicoDeReservas;
 
-    public Veiculo(String placa, String marca, String modelo, Integer ano, CarColors cor, Integer quilometragem, Double valorDiaria, String agenciaAtual) {
+    public Veiculo(String placa, String marca, String modelo, Integer ano, Double valorDiaria) {
         this.placa = placa;
         this.marca = marca;
         this.modelo = modelo;
         this.ano = ano;
-        this.cor = cor;
-        this.quilometragem = quilometragem;
         this.valorDiaria = valorDiaria;
         this.isDisponivel = true;
-        this.agenciaAtual = agenciaAtual;
+        this.agenciaAtual = "Augusto's agency";
         this.historicoDeReservas = new ArrayList<>();
     }
 
@@ -73,22 +69,6 @@ public abstract class Veiculo {
         this.ano = ano;
     }
 
-    public CarColors getCor() {
-        return cor;
-    }
-
-    public void setCor(CarColors cor) {
-        this.cor = cor;
-    }
-
-    public Integer getQuilometragem() {
-        return quilometragem;
-    }
-
-    public void setQuilometragem(Integer quilometragem) {
-        this.quilometragem = quilometragem;
-    }
-
     public Double getValorDiaria() {
         return valorDiaria;
     }
@@ -116,7 +96,7 @@ public abstract class Veiculo {
     public void registrarViagem(int kmRodados){
         if(kmRodados <= 0){
         }
-        this.quilometragem += kmRodados;
+//        this.quilometragem += kmRodados;
         System.out.println("Viagem Registrada com Sucesso!");
     }
 
@@ -129,8 +109,6 @@ public abstract class Veiculo {
                 ", marca='" + marca + '\'' +
                 ", modelo='" + modelo + '\'' +
                 ", ano=" + ano +
-                ", cor=" + cor +
-                ", quilometragem=" + quilometragem +
                 ", valorDiaria=" + valorDiaria +
                 ", isDisponivel=" + isDisponivel +
                 ", agenciaAtual='" + agenciaAtual + '\'' +

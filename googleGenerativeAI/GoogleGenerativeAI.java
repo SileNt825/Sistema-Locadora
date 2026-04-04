@@ -12,7 +12,7 @@ public class GoogleGenerativeAI {
     private static final String API = dotenv.get("GOOGLE_API_KEY");
     String modelId = "gemini-2.5-flash";
     Scanner sc = new Scanner(System.in);
-    private Client client;
+    private final Client client;
 
     public GoogleGenerativeAI(){
         this.client = Client.builder()
