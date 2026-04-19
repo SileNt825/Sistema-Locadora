@@ -27,7 +27,7 @@ public class Main {
             switch (opcao) {
                 case 1:
                     if (sistemaLocadora.clientLogin()) {
-                        menuCliente(sistemaLocadora);
+                        menuCliente(sistemaLocadora, googleAI);
                     }
                     break;
                 case 2:
@@ -53,7 +53,7 @@ public class Main {
 
     // ===================== MENU CLIENTE =====================
 
-    public static void menuCliente(SistemaLocadora sistemaLocadora) {
+    public static void menuCliente(SistemaLocadora sistemaLocadora, GoogleGenerativeAI googleAI) {
         Scanner sc = new Scanner(System.in);
         boolean running = true;
 
@@ -64,6 +64,7 @@ public class Main {
             System.out.println("[2] Devolver veículo");
             System.out.println("[3] Listar veículos");
             System.out.println("[4] Buscar veículo por placa");
+            System.out.println("[5] Perguntar para a AI");
             System.out.println("[0] Logout");
             System.out.print("Opção: ");
 
@@ -75,6 +76,7 @@ public class Main {
                 case 2: sistemaLocadora.devolverVeiculo();       break;
                 case 3: sistemaLocadora.listarVeiculos();        break;
                 case 4: sistemaLocadora.buscarVeiculoPorPlaca(); break;
+                case 5: System.out.println(googleAI.geminiAI()); break;
                 case 0:
                     sistemaLocadora.logout();
                     running = false;
@@ -140,10 +142,8 @@ public class Main {
 
         GoogleGenerativeAI googleAI = new GoogleGenerativeAI();
         SistemaLocadora sistemaLocadora = new SistemaLocadora();
-
         sistemaLocadora.carregarDados();
         sistemaLocadora.carregarVeiculos();
-
         mostrarMenuPrincipal(sistemaLocadora, googleAI);
     }
 }

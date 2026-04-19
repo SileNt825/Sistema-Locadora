@@ -14,22 +14,32 @@ import java.util.Set;
 public class VehicleRepository {
 
     public void salvarVeiculo(Veiculo veiculo) {
-        String sql = "INSERT INTO veiculos (modelo, placa, cor, tipo_veiculo, disponivel) "
-                + "VALUES (?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO veiculos (modelo, placa, cor, tipo_veiculo, disponivel, ano, valor_diaria, tipo_cambio, numero_portas) "
+                + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
         try (Connection conn = DataBase.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
 
             stmt.setString(1, veiculo.getModelo());
             stmt.setString(2, veiculo.getMarca());
-            if (veiculo instanceof Carro) {
-                stmt.setString(3, ((Carro) veiculo).getColors().name());
-                stmt.setString(4,  ((Carro) veiculo).getCarType().name());
-            } else{
+
+            if (veiculo instanceof Carro carro) {
+                stmt.setString(3, carro.getColors().name());
+                stmt.setString(4, carro.getCarType().name());
+                stmt.setBoolean(5, true);
+                stmt.setInt(6, carro.getAno());
+                stmt.setDouble(7, carro.getValorDiaria());
+                stmt.setString(8, carro.getTipoCambio());
+                stmt.setInt(9, carro.getNumeroDePortas());
+            } else {
                 stmt.setNull(3, Types.VARCHAR);
                 stmt.setNull(4, Types.VARCHAR);
+                stmt.setBoolean(5, true);
+                stmt.setNull(6, Types.INTEGER);
+                stmt.setNull(7, Types.DOUBLE);
+                stmt.setNull(8, Types.VARCHAR);
+                stmt.setNull(9, Types.INTEGER);
             }
-                stmt.setBoolean(10, true);
 
             stmt.executeUpdate();
             System.out.println("Veículo salvo no banco de dados com sucesso!");
@@ -92,9 +102,9 @@ public class VehicleRepository {
                 boolean disponivel = rs.getBoolean("disponivel");
                 String tipoStr     = rs.getString("tipo_veiculo");
 
-                CarType tipo   = (tipoStr != null) ? CarType.valueOf(tipoStr) : CarType.ECONOMICO;
-                String cambio  = rs.getString("tipo_cambio") != null ? rs.getString("tipo_cambio") : "Manual";
-                int portas     = rs.getInt("numero_portas") != 0 ? rs.getInt("numero_portas") : 4;
+                CarType tipo    = (tipoStr != null) ? CarType.valueOf(tipoStr) : CarType.ECONOMICO;
+                String cambio   = rs.getString("tipo_cambio") != null ? rs.getString("tipo_cambio") : "Manual";
+                int portas      = rs.getInt("numero_portas") != 0 ? rs.getInt("numero_portas") : 4;
 
                 Carro carro = new Carro(placa, marca, modelo, ano, valor, cor, tipo, cambio, portas);
                 if (!disponivel) carro.setNotDisponivel();

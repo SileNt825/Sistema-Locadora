@@ -411,11 +411,22 @@ public class SistemaLocadora {
     }
 
     private String passwordSecurity() {
-        System.out.print("Digite uma senha (mínimo 8 caracteres): ");
-        String password = sc.nextLine();
-        while (password.length() < 8) {
-            System.err.print("Senha muito curta. Digite novamente: ");
+        String password;
+
+        while (true) {
+            System.out.print("Digite uma senha: ");
             password = sc.nextLine();
+
+            List<String> erros = new ArrayList<>();
+            if (password.length() < 8) erros.add("mínimo 8 caracteres");
+            if (!password.matches(".*[A-Z].*")) erros.add("uma letra maiúscula");
+            if (!password.matches(".*[0-9].*")) erros.add("um número");
+            if (!password.matches(".*[!@#$%^&*()_+\\-=\\[\\]{};':\"\\\\|,.<>/?].*")) erros.add("um caractere especial");
+
+            if (!erros.isEmpty()) {
+                System.err.println("❌ Senha inválida. Requisitos faltando: " + String.join(", ", erros));
+                break;
+            }
         }
         return password;
     }
