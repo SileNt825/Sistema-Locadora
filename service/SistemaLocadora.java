@@ -226,6 +226,7 @@ public class SistemaLocadora {
 
     public void removerVeiculo() {
         verificarAdmin();
+        listarVeiculos();
         System.out.print("Digite a placa para remover: ");
         String placa = sc.nextLine();
 
@@ -325,6 +326,11 @@ public class SistemaLocadora {
             System.err.println("Erro: Veículo não encontrado.");
             return;
         }
+
+        if (!veiculoSelecionado.isDisponivel()) {
+            System.err.println("Erro: Este veículo já está alugado.");
+            return;
+        }
         adicionarReserva(veiculoSelecionado);
     }
 
@@ -353,13 +359,28 @@ public class SistemaLocadora {
 
     public void adicionarReserva(Veiculo v) {
         try {
+            if (!(usuarioLogado instanceof ClientAccount cliente)) {
+                System.err.println("Erro: Apenas clientes podem realizar aluguéis.");
+                return;
+            }
+
             System.out.print("Data de início (dd/MM/yyyy): ");
             LocalDate inicio = LocalDate.parse(sc.next(), fmt);
             System.out.print("Data de fim (dd/MM/yyyy): ");
             LocalDate fim = LocalDate.parse(sc.next(), fmt);
             sc.nextLine();
-
             isDisponivelParaPeriodo(v, inicio, fim);
+
+            if (!isDisponivelParaPeriodo(v, inicio, fim)) {
+                return;
+            }
+
+            Locacao locacao = new Locacao(cliente, v, inicio, fim);
+
+            locacao.calcularValorTotal(v);
+            locacao.ativarLocacao();
+            locacoes.add(locacao);
+
             v.setNotDisponivel();
             vehicleRepo.atualizarDisponibilidade(v.getPlaca(), false);
             System.out.println("Reserva confirmada para o veículo: " + v.getModelo());
@@ -387,16 +408,19 @@ public class SistemaLocadora {
 
     // ===================== HELPERS =====================
 
-    private void isDisponivelParaPeriodo(Veiculo v, LocalDate inicioDesejado, @NotNull LocalDate fimDesejado) {
-        if (fimDesejado.isBefore(inicioDesejado)) {
-            throw new IllegalStateException("Erro: A data de fim não pode ser anterior ao início.");
+    private boolean isDisponivelParaPeriodo(Veiculo v, LocalDate inicioDesejado, @NotNull LocalDate fimDesejado) {
+        if (fimDesejado.isBefore(inicioDesejado) || fimDesejado.isEqual(inicioDesejado)) {
+            System.err.println("Erro: A data de fim não pode ser anterior ou igual ao início.");
+            return false;
         }
         for (Reserva r : v.getHistoricoDeReservas()) {
             boolean conflito = inicioDesejado.isBefore(r.getFim()) && fimDesejado.isAfter(r.getInicio());
             if (conflito) {
-                throw new IllegalStateException("Erro: Este veículo já está reservado neste período!");
+                System.err.println("Erro: Este veículo já está reservado neste período!");
+                return false;
             }
         }
+        return true;
     }
 
     private void validarEmailDuplicado(String email) throws EmailMatchException {

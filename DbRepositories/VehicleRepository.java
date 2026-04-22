@@ -14,14 +14,14 @@ import java.util.Set;
 public class VehicleRepository {
 
     public void salvarVeiculo(Veiculo veiculo) {
-        String sql = "INSERT INTO veiculos (modelo, placa, cor, tipo_veiculo, disponivel, ano, valor_diaria, tipo_cambio, numero_portas) "
-                + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO veiculos (modelo, placa, cor, tipo_veiculo, disponivel, ano, valor_diaria, tipo_cambio, numero_portas, marcas) "
+                + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
         try (Connection conn = DataBase.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
 
             stmt.setString(1, veiculo.getModelo());
-            stmt.setString(2, veiculo.getMarca());
+            stmt.setString(2, veiculo.getPlaca());
 
             if (veiculo instanceof Carro carro) {
                 stmt.setString(3, carro.getColors().name());
@@ -31,6 +31,7 @@ public class VehicleRepository {
                 stmt.setDouble(7, carro.getValorDiaria());
                 stmt.setString(8, carro.getTipoCambio());
                 stmt.setInt(9, carro.getNumeroDePortas());
+                stmt.setString(10, carro.getMarca());
             } else {
                 stmt.setNull(3, Types.VARCHAR);
                 stmt.setNull(4, Types.VARCHAR);
@@ -39,6 +40,7 @@ public class VehicleRepository {
                 stmt.setNull(7, Types.DOUBLE);
                 stmt.setNull(8, Types.VARCHAR);
                 stmt.setNull(9, Types.INTEGER);
+                stmt.setNull(10, Types.VARCHAR);
             }
 
             stmt.executeUpdate();
@@ -94,7 +96,7 @@ public class VehicleRepository {
 
             while (rs.next()) {
                 String placa       = rs.getString("placa");
-                String marca       = rs.getString("marca");
+                String marca       = rs.getString("marcas");
                 String modelo      = rs.getString("modelo");
                 int ano            = rs.getInt("ano");
                 CarColors cor      = CarColors.valueOf(rs.getString("cor"));

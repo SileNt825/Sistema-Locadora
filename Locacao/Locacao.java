@@ -3,8 +3,12 @@ package com.Locadora.Locacao;
 import com.Locadora.model.Account.ClientAccount;
 import com.Locadora.exception.TimeInvalidException;
 import com.Locadora.model.Vehicles.Veiculo;
+import org.jetbrains.annotations.NotNull;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
+import java.util.Date;
 
 public class Locacao {
     private ClientAccount cliente;
@@ -14,13 +18,14 @@ public class Locacao {
     private Double valorTotal;
     private boolean isAtiva;
 
-    public Locacao(ClientAccount cliente, Veiculo veiculo, LocalDate localDateinicio, LocalDate localDatefim, Double valorTotal) {
+    public Locacao(ClientAccount cliente, Veiculo veiculo, LocalDate localDateinicio, LocalDate localDatefim) {
         this.cliente = cliente;
         this.veiculo = veiculo;
         this.localDateinicio = localDateinicio;
         this.localDatefim = localDatefim;
-        this.valorTotal = valorTotal;
         this.isAtiva = false;
+    }
+    public Locacao(){
     }
 
     public ClientAccount getCliente() {
@@ -70,27 +75,31 @@ public class Locacao {
     public void setAtiva(boolean ativa) {
         isAtiva = ativa;
     }
-    public void conflitoPeriodo(){
-        if(localDateinicio.isAfter(localDatefim)){
+
+    public void conflitoPeriodo() {
+        if (localDateinicio.isAfter(localDatefim)) {
             System.out.println("Tempo invalido");
         }
     }
 
-    public double calcularDias(){
-        int calcularDias = localDatefim.getDayOfYear() - localDateinicio.getDayOfYear();
-        if(calcularDias() < 0){
+    private long calcularDias() {
+        long dias = ChronoUnit.DAYS.between(this.localDateinicio, this.localDatefim);
+        if (dias < 0) {
             throw new TimeInvalidException("Período inválido");
         }
-        return calcularDias;
+        return dias;
     }
-    public double calcularValorTotal(Veiculo v){
-        double valorTotal = calcularDias() * v.getValorDiaria();
-        return valorTotal;
+
+    public void calcularValorTotal(Veiculo v) {
+        double calculoTotal = calcularDias() * v.getValorDiaria();
+        System.out.println("Valor total a pagar: " + calculoTotal);
     }
-    public void encerrarLocacao(){
+
+    public void encerrarLocacao() {
         this.isAtiva = false;
     }
-    public void ativarLocacao(){
+
+    public void ativarLocacao() {
         this.isAtiva = true;
     }
 }
