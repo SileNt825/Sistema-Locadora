@@ -1,7 +1,7 @@
 package com.Locadora.model.Vehicles;
 
 import com.Locadora.CarTypeEnums.CarType;
-import com.Locadora.ColorEnums.CarColors;
+import com.Locadora.Utils.InputValidator;
 import com.Locadora.model.Reservas.Reserva;
 
 import java.util.ArrayList;
@@ -19,6 +19,15 @@ public abstract class Veiculo {
     private List<Reserva> historicoDeReservas;
 
     public Veiculo(String placa, String marca, String modelo, Integer ano, Double valorDiaria) {
+        if (!InputValidator.validarPlaca(placa)) {
+            throw new IllegalArgumentException("Placa inválida. Formato: AAA0A00 ou AAA0A0A");
+        }
+        if (!InputValidator.validarAno(ano)) {
+            throw new IllegalArgumentException("Ano inválido. Deve estar entre 1900 e " + (java.time.LocalDate.now().getYear() + 1));
+        }
+        if (!InputValidator.validarValorDiaria(valorDiaria)) {
+            throw new IllegalArgumentException("Valor da diária deve ser maior que zero.");
+        }
         this.placa = placa;
         this.marca = marca;
         this.modelo = modelo;
@@ -38,6 +47,9 @@ public abstract class Veiculo {
     }
 
     public void setPlaca(String placa) {
+        if (!InputValidator.validarPlaca(placa)) {
+            throw new IllegalArgumentException("Placa inválida");
+        }
         this.placa = placa;
     }
 
@@ -66,6 +78,9 @@ public abstract class Veiculo {
     }
 
     public void setAno(Integer ano) {
+        if (!InputValidator.validarAno(ano)) {
+            throw new IllegalArgumentException("Ano inválido");
+        }
         this.ano = ano;
     }
 
@@ -74,6 +89,9 @@ public abstract class Veiculo {
     }
 
     public void setValorDiaria(Double valorDiaria) {
+        if (!InputValidator.validarValorDiaria(valorDiaria)) {
+            throw new IllegalArgumentException("Valor da diária deve ser maior que zero");
+        }
         this.valorDiaria = valorDiaria;
     }
 

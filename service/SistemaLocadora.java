@@ -5,15 +5,14 @@ import com.Locadora.DbRepositories.VehicleRepository;
 import com.Locadora.Locacao.Locacao;
 import com.Locadora.CarTypeEnums.CarType;
 import com.Locadora.ColorEnums.CarColors;
+import com.Locadora.Utils.InputValidator;
 import com.Locadora.exception.CPFMatchException;
 import com.Locadora.exception.EmailMatchException;
 import com.Locadora.model.Account.Account;
 import com.Locadora.model.Account.AdminAccount;
 import com.Locadora.model.Account.ClientAccount;
-import com.Locadora.model.Reservas.Reserva;
 import com.Locadora.model.Vehicles.Carro;
 import com.Locadora.model.Vehicles.Veiculo;
-import org.jetbrains.annotations.NotNull;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
@@ -136,7 +135,12 @@ public class SistemaLocadora {
                 throw new CPFMatchException("Erro: Já existe um cliente cadastrado com este CPF.");
             }
 
-            String password = passwordSecurity();
+            System.out.print("Digite uma senha: ");
+            String password = sc.nextLine();
+            List<String> errosSenha = InputValidator.validarSenha(password);
+            if (!errosSenha.isEmpty()) {
+                throw new IllegalArgumentException("Senha inválida. Requisitos faltando: " + String.join(", ", errosSenha));
+            }
 
             Account novoCliente = new ClientAccount(email, cpf, nome, password);
             contas.put(cpf, novoCliente);
@@ -365,13 +369,25 @@ public class SistemaLocadora {
             }
 
             System.out.print("Data de início (dd/MM/yyyy): ");
-            LocalDate inicio = LocalDate.parse(sc.next(), fmt);
+            String inicioStr = sc.next();
             System.out.print("Data de fim (dd/MM/yyyy): ");
-            LocalDate fim = LocalDate.parse(sc.next(), fmt);
+            String fimStr = sc.next();
             sc.nextLine();
-            isDisponivelParaPeriodo(v, inicio, fim);
 
-            if (!isDisponivelParaPeriodo(v, inicio, fim)) {
+            if (!InputValidator.isDataValida(inicioStr) || !InputValidator.isDataValida(fimStr)) {
+                System.err.println("Erro: Formato de data inválido. Use dd/MM/yyyy.");
+                return;
+            }
+
+            LocalDate inicio = InputValidator.parseData(inicioStr);
+            LocalDate fim = InputValidator.parseData(fimStr);
+
+            if (!InputValidator.isPeriodoValido(inicio, fim)) {
+                System.err.println("Erro: Data final deve ser posterior à inicial.");
+                return;
+            }
+
+            if (!InputValidator.isVeiculoDisponivelParaPeriodo(v, inicio, fim)) {
                 return;
             }
 
@@ -408,21 +424,6 @@ public class SistemaLocadora {
 
     // ===================== HELPERS =====================
 
-    private boolean isDisponivelParaPeriodo(Veiculo v, LocalDate inicioDesejado, @NotNull LocalDate fimDesejado) {
-        if (fimDesejado.isBefore(inicioDesejado) || fimDesejado.isEqual(inicioDesejado)) {
-            System.err.println("Erro: A data de fim não pode ser anterior ou igual ao início.");
-            return false;
-        }
-        for (Reserva r : v.getHistoricoDeReservas()) {
-            boolean conflito = inicioDesejado.isBefore(r.getFim()) && fimDesejado.isAfter(r.getInicio());
-            if (conflito) {
-                System.err.println("Erro: Este veículo já está reservado neste período!");
-                return false;
-            }
-        }
-        return true;
-    }
-
     private void validarEmailDuplicado(String email) throws EmailMatchException {
         for (Account a : contas.values()) {
             if (a.getEmail().equalsIgnoreCase(email)) {
@@ -434,24 +435,4 @@ public class SistemaLocadora {
         }
     }
 
-    private String passwordSecurity() {
-        String password;
-
-        while (true) {
-            System.out.print("Digite uma senha: ");
-            password = sc.nextLine();
-
-            List<String> erros = new ArrayList<>();
-            if (password.length() < 8) erros.add("mínimo 8 caracteres");
-            if (!password.matches(".*[A-Z].*")) erros.add("uma letra maiúscula");
-            if (!password.matches(".*[0-9].*")) erros.add("um número");
-            if (!password.matches(".*[!@#$%^&*()_+\\-=\\[\\]{};':\"\\\\|,.<>/?].*")) erros.add("um caractere especial");
-
-            if (!erros.isEmpty()) {
-                System.err.println("❌ Senha inválida. Requisitos faltando: " + String.join(", ", erros));
-                break;
-            }
-        }
-        return password;
-    }
 }

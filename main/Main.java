@@ -9,6 +9,7 @@ public class Main {
     // ===================== MENU PRINCIPAL =====================
 
     public static void mostrarMenuPrincipal(SistemaLocadora sistemaLocadora, GoogleGenerativeAI googleAI) {
+        @SuppressWarnings("resource")
         Scanner sc = new Scanner(System.in);
         boolean running = true;
 
@@ -54,6 +55,7 @@ public class Main {
     // ===================== MENU CLIENTE =====================
 
     public static void menuCliente(SistemaLocadora sistemaLocadora, GoogleGenerativeAI googleAI) {
+        @SuppressWarnings("resource")
         Scanner sc = new Scanner(System.in);
         boolean running = true;
 
@@ -89,6 +91,7 @@ public class Main {
     // ===================== MENU ADMINISTRADOR =====================
 
     public static void menuAdmin(SistemaLocadora sistemaLocadora, GoogleGenerativeAI googleAI) {
+        @SuppressWarnings("resource")
         Scanner sc = new Scanner(System.in);
         boolean running = true;
 

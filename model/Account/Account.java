@@ -1,6 +1,6 @@
 package com.Locadora.model.Account;
 
-import com.Locadora.Utils.GeneralValidatorClass;
+import com.Locadora.Utils.InputValidator;
 import com.Locadora.model.Account.accountType.CargoAccount;
 
 import java.util.Objects;
@@ -16,16 +16,16 @@ public class Account {
 
 
     public Account(String email, String cpf, String nome,String password, CargoAccount cargo) {
-        if (!GeneralValidatorClass.validarCPF(cpf)) {
+        if (!InputValidator.validarCPF(cpf)) {
             throw new IllegalArgumentException("CPF inválido");
         }
-        if(!GeneralValidatorClass.validarEmail(email)){
+        if(!InputValidator.validarEmail(email)){
             throw new IllegalArgumentException("Email inválido");
         }
         this.email = email;
         this.cpf = cpf;
         this.nome = nome;
-        this.password = password;
+        this.password = InputValidator.hashSenha(password);
         this.cargo = cargo;
         this.isCadastrado = false;
         this.isLogado = false;
@@ -50,6 +50,10 @@ public class Account {
 
     public String getPassword() {
         return password;
+    }
+
+    public boolean verificarSenha(String senha) {
+        return InputValidator.verificarSenha(senha, this.password);
     }
 
     public boolean isAdmin() {
@@ -80,7 +84,7 @@ public class Account {
         isLogado = logado;
     }
 
-    @Override
+@Override
     public boolean equals(Object o) {
         if (o == null || getClass() != o.getClass()) return false;
         Account account = (Account) o;

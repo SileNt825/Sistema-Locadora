@@ -3,12 +3,10 @@ package com.Locadora.Locacao;
 import com.Locadora.model.Account.ClientAccount;
 import com.Locadora.exception.TimeInvalidException;
 import com.Locadora.model.Vehicles.Veiculo;
-import org.jetbrains.annotations.NotNull;
 
 import java.time.LocalDate;
-import java.time.LocalDateTime;
+
 import java.time.temporal.ChronoUnit;
-import java.util.Date;
 
 public class Locacao {
     private ClientAccount cliente;
