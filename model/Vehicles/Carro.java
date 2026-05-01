@@ -1,20 +1,22 @@
 package com.Locadora.model.Vehicles;
 
-import com.Locadora.ColorEnums.CarColors;
 import com.Locadora.CarTypeEnums.CarType;
+import com.Locadora.ColorEnums.CarColors;
 
 public class Carro extends Veiculo{
     private CarType carType;
     private String tipoCambio;
     private Integer numeroDePortas;
     private boolean arCondicionado;
+    private CarColors colors;
 
-    public Carro(String placa, String marca, String modelo, Integer ano, CarColors cor, Integer quilometragem, Double valorDiaria, String agenciaAtual, CarType carType, String tipoCambio, Integer numeroDePortas) {
-        super(placa, marca, modelo, ano, cor, quilometragem, valorDiaria, agenciaAtual);
+    public Carro(String placa, String marca, String modelo, Integer ano, Double valorDiaria, CarColors colors, CarType carType, String tipoCambio, Integer numeroDePortas) {
+        super(placa, marca, modelo, ano, valorDiaria);
         this.carType = carType;
         this.tipoCambio = tipoCambio;
         this.numeroDePortas = numeroDePortas;
         this.arCondicionado = false;
+        this.colors = colors;
     }
 
     public CarType getCarType() {
@@ -31,6 +33,14 @@ public class Carro extends Veiculo{
 
     public void setTipoCambio(String tipoCambio) {
         this.tipoCambio = tipoCambio;
+    }
+
+    public CarColors getColors() {
+        return colors;
+    }
+
+    public void setColors(CarColors colors) {
+        this.colors = colors;
     }
 
     public Integer getNumeroDePortas() {

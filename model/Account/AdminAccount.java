@@ -1,5 +1,6 @@
 package com.Locadora.model.Account;
 
+import com.Locadora.Utils.InputValidator;
 import com.Locadora.model.Account.accountType.CargoAccount;
 import io.github.cdimascio.dotenv.Dotenv;
 
@@ -28,12 +29,8 @@ public class AdminAccount extends Account{
         System.out.print("Digite a senha: ");
         String password = sc.nextLine();
 
-        if (!password.contains(MASTER_KEY)) {
-            throw new SecurityException("ACESSO NEGADO: Chave mestre inválida para criação de Admin.");
-        }
-
-        if (password.length() < 12) {
-            throw new IllegalArgumentException("Segurança insuficiente: Senha de Admin deve ter 12+ caracteres.");
+        if (!InputValidator.validarSenhaAdmin(password, MASTER_KEY)) {
+            throw new SecurityException("ACESSO NEGADO: Chave mestre inválida ou senha deve ter 12+ caracteres.");
         }
 
         return new AdminAccount(adminEmail, cpf, name, password);
